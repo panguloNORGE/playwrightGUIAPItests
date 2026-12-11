@@ -1,0 +1,39 @@
+name: tests
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install test tools
+        run: |
+          pip install -r requirements-dev.txt
+          playwright install --with-deps chromium
+
+      - name: Start the mock systems
+        run: docker compose up -d
+
+      - name: Run API and end-to-end tests
+        run: pytest --tracing retain-on-failure
+
+      - name: Show service logs if something failed
+        if: failure()
+        run: docker compose logs
+
+      - name: Upload Playwright traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces
+          path: test-results/
+
+      - name: Stop the mock systems
+        if: always()
+        run: docker compose down

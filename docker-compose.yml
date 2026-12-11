@@ -1,0 +1,30 @@
+# Three small mock systems that talk to each other over HTTP.
+# Start:  docker compose up -d     Stop:  docker compose down
+services:
+  customer-web:
+    image: python:3.12-slim
+    working_dir: /app
+    volumes: [".:/app"]
+    command: python -m services.customer_web
+    environment:
+      POLICY_URL: http://policy-system:8001
+    ports: ["8000:8000"]
+    depends_on: [policy-system]
+
+  policy-system:
+    image: python:3.12-slim
+    working_dir: /app
+    volumes: [".:/app"]
+    command: python -m services.policy_system
+    environment:
+      PAYMENTS_URL: http://payments:8002
+    ports: ["8001:8001"]
+
+  payments:
+    image: python:3.12-slim
+    working_dir: /app
+    volumes: [".:/app"]
+    command: python -m services.payments
+    environment:
+      POLICY_URL: http://policy-system:8001
+    ports: ["8002:8002"]
