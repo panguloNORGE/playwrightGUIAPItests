@@ -1,9 +1,0 @@
-{
-
-"image": "mcr.microsoft.com/devcontainers/universal:2",
-
-"postCreateCommand": "pip install -r requirements-dev.txt && playwright install --with-deps chromium",
-
-"forwardPorts": [8000, 8001, 8002]
-
-}
